@@ -240,25 +240,35 @@ enum PLY {
         if color { header += "property uchar red\nproperty uchar green\nproperty uchar blue\n" }
         header += "end_header\n"
         let stride = 12 + (color ? 3 : 0)
-        var data = Data(header.utf8)
-        var body = Data(count: n * stride)
-        body.withUnsafeMutableBytes { (b: UnsafeMutableRawBufferPointer) in
-            guard let p = b.baseAddress else { return }
-            for i in 0..<n {
-                let o = p + i * stride
-                let v = cloud.positions[i]
-                o.storeBytes(of: v.x.bitPattern.littleEndian, toByteOffset: 0, as: UInt32.self)
-                o.storeBytes(of: v.y.bitPattern.littleEndian, toByteOffset: 4, as: UInt32.self)
-                o.storeBytes(of: v.z.bitPattern.littleEndian, toByteOffset: 8, as: UInt32.self)
-                if color {
-                    let c = cloud.colors[i]
-                    o.storeBytes(of: c.x, toByteOffset: 12, as: UInt8.self)
-                    o.storeBytes(of: c.y, toByteOffset: 13, as: UInt8.self)
-                    o.storeBytes(of: c.z, toByteOffset: 14, as: UInt8.self)
+        // Written in blocks of a million points, so very large clouds never need a second copy in memory.
+        FileManager.default.createFile(atPath: url.path, contents: Data(header.utf8))
+        let h = try FileHandle(forWritingTo: url)
+        defer { try? h.close() }
+        try h.seekToEnd()
+        let block = 1_000_000
+        var start = 0
+        while start < n {
+            let m = min(block, n - start)
+            var body = Data(count: m * stride)
+            body.withUnsafeMutableBytes { (b: UnsafeMutableRawBufferPointer) in
+                guard let p = b.baseAddress else { return }
+                for j in 0..<m {
+                    let i = start + j
+                    let o = p + j * stride
+                    let v = cloud.positions[i]
+                    o.storeBytes(of: v.x.bitPattern.littleEndian, toByteOffset: 0, as: UInt32.self)
+                    o.storeBytes(of: v.y.bitPattern.littleEndian, toByteOffset: 4, as: UInt32.self)
+                    o.storeBytes(of: v.z.bitPattern.littleEndian, toByteOffset: 8, as: UInt32.self)
+                    if color {
+                        let c = cloud.colors[i]
+                        o.storeBytes(of: c.x, toByteOffset: 12, as: UInt8.self)
+                        o.storeBytes(of: c.y, toByteOffset: 13, as: UInt8.self)
+                        o.storeBytes(of: c.z, toByteOffset: 14, as: UInt8.self)
+                    }
                 }
             }
+            h.write(body)
+            start += m
         }
-        data.append(body)
-        try data.write(to: url)
     }
 }

@@ -117,13 +117,13 @@ enum ObjectCapture {
             ctx.step("Sample coloured cloud from mesh", .running, 0, "")
             let t0 = Date()
             do {
-                let target = options.quality == .preview ? 1_000_000 : (options.quality == .standard ? 3_000_000 : 6_000_000)
+                let target = PointBudget.sampledCloud(for: options.quality)
                 let cloud = try MeshSampler.sample(objURL: URL(fileURLWithPath: objPath), count: target)
                 let url = work.appendingPathComponent("point_cloud_sampled.ply")
                 try PLY.write(cloud, to: url)
                 result.densePLY = url.path
                 result.densePoints = cloud.count
-                result.settings["point cloud"] = "\(cloud.count) points sampled uniformly by area from the textured mesh, coloured from its texture (not a native dense cloud)"
+                result.settings["point cloud"] = "\(cloud.count) points sampled uniformly by area from the textured mesh, coloured from its texture (not a native dense cloud; " + (PointBudget.sampledSetting > 0 ? "count set in Settings" : "count by quality preset") + ")"
                 ctx.step("Sample coloured cloud from mesh", .done, Date().timeIntervalSince(t0), "")
             } catch {
                 ctx.step("Sample coloured cloud from mesh", .failed, Date().timeIntervalSince(t0), error.localizedDescription)

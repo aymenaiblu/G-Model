@@ -3,6 +3,13 @@ import SwiftUI
 struct ReconstructView: View {
     @EnvironmentObject var app: AppState
     @State private var showLog = false
+    @AppStorage(PointBudget.sampledKey) private var sampledPoints = 0
+
+    private var sampledCloudNote: String {
+        var t = "Sampled evenly from the textured mesh, coloured from its texture: more points give a denser cloud, not more detail than the mesh holds. COLMAP + OpenMVS gives a native dense cloud with no fixed size."
+        if sampledPoints >= 20_000_000 { t += " Needs " + PointBudget.memoryNote(sampledPoints) + "." }
+        return t
+    }
 
     var body: some View {
         HSplitView {
@@ -126,6 +133,15 @@ struct ReconstructView: View {
         GroupBox {
             VStack(alignment: .leading, spacing: 8) {
                 Toggle("Dense coloured point cloud (PLY)", isOn: $app.options.makeDense)
+                if app.choice != .colmap && app.options.makeDense {
+                    Picker("Object Capture cloud", selection: $sampledPoints) {
+                        Text("By quality (\(PointBudget.label(PointBudget.sampledCloud(for: app.options.quality))))").tag(0)
+                        ForEach(PointBudget.sampledChoices, id: \.self) { n in Text(PointBudget.label(n)).tag(n) }
+                    }
+                    .frame(maxWidth: 360)
+                    Text(verbatim: sampledCloudNote)
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
                 Toggle("Textured mesh (OBJ\(app.choice != .colmap ? " + USDZ" : ""))", isOn: $app.options.makeMesh)
                     .disabled(!app.options.makeDense && app.choice == .colmap)
                 if app.choice != .objectCapture {

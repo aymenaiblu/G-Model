@@ -434,7 +434,7 @@ struct ExportPanel: View {
             Divider()
             PanelSection(title: "Point clouds from the mesh", subtitle: "E57 and XYZ sample the mesh surface evenly and take colours from the texture.") {
                 Picker("Points", selection: $ws.cloudFromMeshPoints) {
-                    Text("1 million").tag(1_000_000); Text("2 million").tag(2_000_000); Text("5 million").tag(5_000_000)
+                    ForEach(PointBudget.exportChoices, id: \.self) { n in Text(PointBudget.label(n)).tag(n) }
                 }
             }
         }

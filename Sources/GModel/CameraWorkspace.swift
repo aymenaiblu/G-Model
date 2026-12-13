@@ -150,7 +150,7 @@ extension AlignmentState {
             } else if let u = url {
                 do {
                     if u.pathExtension.lowercased() == "ply", (PLY.headerCounts(u)?.faces ?? 0) == 0 {
-                        let c = try PLY.read(u, maxPoints: 4_000_000)
+                        let c = try PLY.read(u, maxPoints: PointBudget.display)
                         model = ModelData(kind: .cloud, source: u, positions: c.positions, colors: c.colors, sourceCount: c.sourceCount)
                     } else {
                         model = try ModelData.load(u)

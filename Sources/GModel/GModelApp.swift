@@ -168,6 +168,10 @@ struct AppearanceButton: View {
 
 struct SettingsView: View {
     @EnvironmentObject var app: AppState
+    @AppStorage(PointBudget.sampledKey) private var sampledPoints = 0
+    @AppStorage(PointBudget.loadKey) private var loadPoints = PointBudget.defaultLoad
+    @AppStorage(PointBudget.displayKey) private var displayPoints = PointBudget.defaultDisplay
+    @AppStorage(PointBudget.drawingKey) private var drawingPoints = PointBudget.defaultDrawings
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -196,9 +200,35 @@ struct SettingsView: View {
                 Spacer()
                 Text("RefineMesh is optional.").font(.caption).foregroundStyle(.secondary)
             }
+            Divider()
+            pointClouds
         }
         .padding(20)
         .frame(width: 600)
+    }
+
+    private var pointClouds: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Point clouds").font(.headline)
+            Text("No limit is fixed: raise these for large models if the Mac has the memory (roughly 40 bytes per point while G-Model works on a cloud).")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Picker("Cloud sampled from an Object Capture mesh", selection: $sampledPoints) {
+                Text("By quality (1 / 3 / 6 million)").tag(0)
+                ForEach(PointBudget.sampledChoices, id: \.self) { n in Text(PointBudget.label(n)).tag(n) }
+            }
+            Picker("Largest cloud to load when a file is opened", selection: $loadPoints) {
+                ForEach(PointBudget.loadChoices, id: \.self) { n in Text(PointBudget.label(n)).tag(n) }
+                Text("Every point").tag(0)
+            }
+            Picker("Points drawn in the 3D views", selection: $displayPoints) {
+                ForEach(PointBudget.displayChoices, id: \.self) { n in Text(PointBudget.label(n)).tag(n) }
+            }
+            Picker("Points used for plans and sections", selection: $drawingPoints) {
+                ForEach(PointBudget.drawingChoices, id: \.self) { n in Text(PointBudget.label(n)).tag(n) }
+            }
+            Text("The 3D views thin only what they draw; measurements, edits and exports keep every loaded point. A larger loading limit applies to files opened afterwards.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private func choose(_ t: Tool) {

@@ -6,7 +6,7 @@ import ImageIO
 import UniformTypeIdentifiers
 
 enum AppInfo {
-    static let version = "1.4"
+    static let version = "1.4.3"
     static let name = "G-Model \(version)"
     static let credit = "Developed by Aymen Aiblu"
 }

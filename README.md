@@ -9,7 +9,7 @@ G-Model is a native macOS app (SwiftUI, Apple Silicon) that turns a [G-Frames](h
 
 It was built for remote documentation of the Old Town of Ghadames (Libya), a UNESCO World Heritage Site, as part of doctoral research at Carleton University's School of Architecture and Urbanism.
 
-> **Status (v1.4.0):** the drawing geometry, section rendering, mesh simplification, file writers, geodesy, control-point fitting, measurement maths, camera handling, photo placement (PnP), the COLMAP model reader, control-point registration and tie-point injection are checked against synthetic data or reference libraries (including an E57 reader checked against libE57 and a COLMAP reader checked against pycolmap) (see [`validation/`](validation/)). The reconstruction pipelines are wrappers around COLMAP, OpenMVS and Object Capture. Their results on real heritage data are being evaluated as part of the research.
+> **Status (v1.4.3):** the drawing geometry, section rendering, mesh simplification, file writers, geodesy, control-point fitting, measurement maths, camera handling, photo placement (PnP), the COLMAP model reader, control-point registration and tie-point injection are checked against synthetic data or reference libraries (including an E57 reader checked against libE57 and a COLMAP reader checked against pycolmap) (see [`validation/`](validation/)). The reconstruction pipelines are wrappers around COLMAP, OpenMVS and Object Capture. Their results on real heritage data are being evaluated as part of the research.
 
 ## Install (no Terminal)
 
@@ -35,6 +35,15 @@ Open **G-Model › Settings**. G-Model looks for `colmap`, `InterfaceCOLMAP`, `D
 
 If a tool shows as not found, click **Choose…** and select the executable in your build folder. Object Capture needs nothing extra.
 
+## Point clouds: no fixed limits
+
+**G-Model › Settings › Point clouds** sets every point count; raise them for large models when the Mac has the memory (roughly 40 bytes per point while G-Model works on a cloud, so 50 million points need about 2 GB):
+
+- **Cloud sampled from an Object Capture mesh:** by quality (1 / 3 / 6 million) or 1 to 100 million. Also in the Reconstruct tab.
+- **Largest cloud to load when a file is opened:** 12 million (default) to 100 million, or every point in the file.
+- **Points drawn in the 3D views:** 2 to 30 million (5 million by default). Only the display is thinned; measurements, edits and exports keep every loaded point.
+- **Points used for plans and sections:** 4 to 32 million (8 million by default).
+
 ## The four tabs
 
 1. **Reconstruct.** Choose a G-Frames output folder, any folder of photos, or a folder of 360° photos (or drop it on the window). Pick the engine (or **Both**), the quality and the outputs, and click **Build 3D Model**. Each run goes to `<set>_gmodel/run_<date>/`.
@@ -58,7 +67,7 @@ Shooting: move 1–2 m between shots at a steady height, use the camera's highes
 
 ## Model tab
 
-**Opening files.** Meshes: OBJ (with its MTL and textures), PLY, USDZ, USD, STL, DAE. Point clouds: PLY, **E57** (every scan in the file with its pose; Cartesian or spherical coordinates; floating-point, integer and scaled-integer fields; invalid points skipped; RGB colour or intensity) and PTS, XYZ, TXT or CSV text clouds. Clouds above 12 million points are thinned evenly on loading. **RCS / RCP** (Autodesk ReCap) are closed formats that only Autodesk software reads: in ReCap Pro choose **Export › E57** (or PTS) and open that file. Files are turned upright by convention: OBJ, USD and other scene files are Y-up, COLMAP / OpenMVS results use COLMAP's frame, PLY, E57 and text clouds are Z-up; **Orient › Rotate X ±90°** corrects any file that lies on its side.
+**Opening files.** Meshes: OBJ (with its MTL and textures), PLY, USDZ, USD, STL, DAE. Point clouds: PLY, **E57** (every scan in the file with its pose; Cartesian or spherical coordinates; floating-point, integer and scaled-integer fields; invalid points skipped; RGB colour or intensity) and PTS, XYZ, TXT or CSV text clouds. Clouds larger than the loading limit (12 million points by default; **G-Model › Settings › Point clouds**, up to every point in the file) are thinned evenly on loading. **RCS / RCP** (Autodesk ReCap) are closed formats that only Autodesk software reads: in ReCap Pro choose **Export › E57** (or PTS) and open that file. Files are turned upright by convention: OBJ, USD and other scene files are Y-up, COLMAP / OpenMVS results use COLMAP's frame, PLY, E57 and text clouds are Z-up; **Orient › Rotate X ±90°** corrects any file that lies on its side.
 
 The original file is never changed. Orientation, scale and deletions are kept separately, so every step can be undone (**Edit › Undo Model Edit**, or Command-Z on the keyboard). **File › Save Model Edits** (Command-S) stores them in `<model>.gmodel.json` next to the model; they come back when you open the model again.
 
@@ -104,7 +113,7 @@ The original file is never changed. Orientation, scale and deletions are kept se
 | OBJ + MTL + textures | Blender, most 3D tools | Y up (Blender's default import). |
 | PLY | Blender, CloudCompare, MeshLab | Z up; double precision when exported in UTM. |
 | STL | ArchiCAD (mesh import), 3D printing | Z up, binary. |
-| E57, XYZ | ArchiCAD (**File › Interoperability › Point Cloud**), Revit, ReCap | For meshes, points are sampled evenly over the surface (1, 2 or 5 million) and coloured from the texture. |
+| E57, XYZ | ArchiCAD (**File › Interoperability › Point Cloud**), Revit, ReCap | For meshes, points are sampled evenly over the surface (1 to 50 million) and coloured from the texture. |
 | DXF | AutoCAD, ArchiCAD, Rhino | 3D faces (meshes) or points (clouds) on their own layer, measurements on a MEASUREMENTS layer. |
 | USDZ | Blender, Apple Quick Look | Y up. |
 
@@ -164,11 +173,11 @@ The text reports (`report.txt`, `report.json`) are still written as before.
 
 Images are read in sequential order, with feature sensitivity high at High quality and object masking off (whole scene). G-Frames masks are passed as per-image masks. The OBJ and USDZ meshes come straight from Object Capture.
 
-Its own `.pointCloud` output is sparse, so G-Model samples the coloured cloud from the textured mesh instead (1 M / 3 M / 6 M points, uniformly by area, coloured from the texture). The report labels this as a sampled cloud, not a native dense cloud.
+Its own `.pointCloud` output is sparse, so G-Model samples the coloured cloud from the textured mesh instead (uniformly by area, coloured from the texture). Its size is 1, 3 or 6 million points by quality, or any count from 1 to 100 million chosen in the Reconstruct tab (**Object Capture cloud**) or in **G-Model › Settings › Point clouds**. More points make a denser cloud, not more detail than the mesh holds; for a native dense cloud use COLMAP + OpenMVS, whose dense cloud has no fixed size. The report labels this as a sampled cloud, not a native dense cloud.
 
 ## Plans and sections
 
-Open a point cloud or mesh in the tab, or send the model from the Model tab (recommended: it is then levelled, scaled and cleaned, and its coordinates are kept). Meshes are sampled into a coloured cloud of 4 million points.
+Open a point cloud or mesh in the tab, or send the model from the Model tab (recommended: it is then levelled, scaled and cleaned, and its coordinates are kept). Meshes are sampled into a coloured cloud of 8 million points, and larger clouds are thinned to 8 million (both set in **G-Model › Settings › Point clouds**, 4 to 32 million).
 
 - **Plan cuts:** a horizontal cut at a height (slider). The points within the cut thickness are drawn solid (orange on dark paper, black on white) with their traced outline; everything below the cut, down to the **Depth**, is drawn faded, lighter with distance, so you see the floor, steps and furniture under the cut.
 - **Sections:** with the **Section line** tool, click A then A′ on a plan. The section looks to the left of A→A′ (**Flip direction** reverses it); on the plan the line is drawn with its letters, viewing arrows and the depth as a dashed rectangle. The section shows the cut and what lies beyond it, with a ruler of distance from A, heights on the left and a key plan in the corner. Double-click a section line on a plan to open it.
@@ -199,7 +208,7 @@ Each run (and each alignment re-run) writes `report.txt` and `report.json`. They
 
 ## Validation
 
-[`validation/`](validation/) holds the Python reference implementations each Swift part was ported from, and their tests:
+[`validation/`](validation/) holds the Python reference implementations each Swift part was ported from, and their tests. This release contains `panorama-360/` and `word-report/`; the folders of versions 1.0–1.3 (the rest of the list) are being restored to the repository.
 
 - `drawings/`: levelling and plan/section outlines (synthetic room).
 - `cameras/`: mixed photo sizes. With one shared camera COLMAP read 3 of 7 images; with G-Model 1.1's rule, 7 of 7.
@@ -213,7 +222,7 @@ Each run (and each alignment re-run) writes `report.txt` and `report.json`. They
 - `sections/`: the plan and section renderer (cut band, faded depth, section frame).
 - `registration/`: fitting a new Object Capture session's points onto an existing model, for cameras on older runs.
 - `word-report/`: the Word report writer (same XML parts and stored ZIP in Python), opened with python-docx and converted with LibreOffice: styles, bullets, tables with header rows, embedded figures and the page-numbered footer come through.
-- `panorama-360/`: 360° photos to perspective views (Insta360 X4 sample): straight lines stay straight in the views; views from the same lens agree with the rig poses to 0.2–0.3 px (median, SIFT matches); the factory model alone left the two lenses 6.3° apart at the seam, the overlap refinement brought this to about 0.8°, consistent with the parallax of the 3.2 cm lens separation for surfaces 2–3 m away (which COLMAP's rig models); COLMAP groups the views of each shot into rig frames by their name prefix (pycolmap 4.2).
+- `panorama-360/`: the 360° conversion (Insta360 factory calibration read from the file, 16 views with the nadir mask, overlap self-calibration, COLMAP rig grouping by name prefix with pycolmap 4.2), with scripts that check any dual-fisheye photo: straight lines stay straight, views from the same lens agree with the rig poses, the two lenses agree at the seam, and COLMAP groups each shot's views into one rig frame.
 
 ## Limitations
 
@@ -226,14 +235,20 @@ Each run (and each alignment re-run) writes `report.txt` and `report.json`. They
 - The camera view (**Look through**) uses the focal length but ignores lens distortion and the principal point offset, so the photo and model can differ slightly near the edges.
 - Object Capture cameras use a focal length estimated from EXIF (Object Capture does not report intrinsics). Cameras for Object Capture runs made before 1.3 are computed in a new session and fitted onto the model (or the run is rebuilt), which takes several minutes.
 - Registering photos with control points needs COLMAP; on a model without a COLMAP run (any PLY, OBJ, E57) photos can be placed (PnP) but not added to a reconstruction.
-- 360° photos: the overlap refinement of dual-fisheye lenses cannot separate a small radial error from the parallax of the lens separation, so a small error may remain in views near the seam between the lenses (0.8° measured on the sample, much of it parallax). Equirectangular panoramas carry the camera's own stitching errors.
+- 360° photos: the overlap refinement of dual-fisheye lenses cannot separate a small radial error from the parallax of the lens separation, so a small error may remain in views near the seam between the lenses. Equirectangular panoramas carry the camera's own stitching errors.
 - Map-pin georeferencing is as accurate as the pin, the height and the heading you give it; control points from a survey are much better.
+
+## Field application
+
+G-Model's first complete field application recorded St. Theresa Roman Catholic Church (95 Somerset Street West, Ottawa; W. E. Noffke, 1929–1930) from iPhone 15 Pro Max imagery in fall 2026. With Object Capture it registered all 143 video frames selected by G-Frames and 259 of 260 photographs; the models were levelled, squared, cropped and georeferenced (not yet scaled), and Plans & Sections produced a plan and sections through the front block and bell tower. Data and run reports: Borealis, https://doi.org/10.5683/SP4/ZVPLYS.
 
 ## Citing G-Model
 
 If you use G-Model in research, please cite it. GitHub's **Cite this repository** button (from `CITATION.cff`) gives APA and BibTeX.
 
-> Aiblu, A. (2026). *G-Model: photogrammetric reconstruction, engine comparison and plan/section drafting for heritage documentation* (Version 1.4.0) [Computer software]. https://github.com/aymenaiblu/G-Model
+> Aiblu, A. (2026). *G-Model: photogrammetric reconstruction, engine comparison and plan/section drafting for heritage documentation* (Version 1.4.3) [Computer software]. https://github.com/aymenaiblu/G-Model
+
+Zenodo DOI: added here after the first archived release (each GitHub release is archived on Zenodo with its own DOI).
 
 If you also use G-Frames to prepare the images, cite it as well: https://doi.org/10.5281/zenodo.23674119
 

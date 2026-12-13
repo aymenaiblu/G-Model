@@ -142,7 +142,8 @@ final class ModelSceneController: NSObject {
     private var model: ModelData?
     private var radius: Double = 1
     var pointSize: CGFloat = 2 { didSet { applyPointSize() } }
-    static let maxDisplayPoints = 5_000_000
+    /// Points drawn (G-Model › Settings › Point clouds). Only the display is thinned; the data keep every point.
+    static var maxDisplayPoints: Int { PointBudget.display }
 
     override init() {
         super.init()

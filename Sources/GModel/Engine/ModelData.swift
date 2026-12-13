@@ -90,7 +90,8 @@ final class ModelData {
 
     // MARK: Loading
 
-    static let maxCloudPoints = 12_000_000
+    /// Largest cloud read in full (G-Model › Settings › Point clouds); larger files are thinned evenly.
+    static var maxCloudPoints: Int { PointBudget.loadLimit }
 
     static func load(_ url: URL) throws -> ModelData {
         switch url.pathExtension.lowercased() {
@@ -101,7 +102,7 @@ final class ModelData {
             let cloud = try PLY.read(url, maxPoints: maxCloudPoints)
             let m = ModelData(kind: .cloud, source: url, positions: cloud.positions, colors: cloud.colors, sourceCount: cloud.sourceCount)
             if cloud.sourceCount > cloud.count {
-                m.notes.append("Loaded \(cloud.count.formatted()) of \(cloud.sourceCount.formatted()) points (evenly subsampled). Exports contain the loaded points.")
+                m.notes.append("Loaded \(cloud.count.formatted()) of \(cloud.sourceCount.formatted()) points (evenly subsampled). Exports contain the loaded points. To load more, raise the limit in G-Model › Settings › Point clouds and open the file again.")
             }
             return m
         case "e57":

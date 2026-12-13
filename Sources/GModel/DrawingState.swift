@@ -106,7 +106,7 @@ final class DrawingState: ObservableObject {
     let canvas = DrawingCanvasController()
     private var renderTask: Task<Void, Never>?
     private var detailTask: Task<Void, Never>?
-    static let maxPoints = 8_000_000
+    static var maxPoints: Int { PointBudget.drawings }
 
     init() { canvas.state = self }
 
@@ -159,7 +159,7 @@ final class DrawingState: ObservableObject {
                     // Sample the surface evenly, coloured from the texture.
                     let em = ExportModel(positions: m.positions.map { SIMD3<Double>($0) }, colors: m.colors, uvs: m.uvs,
                                          faces: m.faces, faceMaterial: m.faceMaterial, materials: m.materials)
-                    let c = MeshCloud.sample(em, count: 4_000_000)
+                    let c = MeshCloud.sample(em, count: PointBudget.drawings)
                     pts = c.positions.map { SIMD3<Float>($0) }
                     cols = c.colors
                     total = pts.count

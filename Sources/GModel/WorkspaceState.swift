@@ -214,7 +214,7 @@ final class WorkspaceState: ObservableObject {
         busy = true
         status = "Preparing the model for Plans & Sections…"
         Task.detached(priority: .userInitiated) {
-            let c = em.isMesh ? MeshCloud.sample(em, count: 4_000_000) : em
+            let c = em.isMesh ? MeshCloud.sample(em, count: PointBudget.drawings) : em
             let pts = c.positions, cols = c.colors
             await MainActor.run {
                 d.load(points: pts, colors: cols, name: nm, source: src, metres: isMetres)
