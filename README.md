@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="Resources/AppIcon.png" width="180" alt="G-Model logo">
+</p>
 # G-Model
 
 **Photogrammetric reconstruction, engine comparison and plan/section drafting for heritage documentation.** Developed by **Aymen Aiblu**.
