@@ -3,15 +3,22 @@ message: "If you use G-Model in your research, please cite it as below."
 type: software
 title: "G-Model: photogrammetric reconstruction, engine comparison and plan/section drafting for heritage documentation"
 version: 1.4.3
-date-released: 2026-12-13   # set to the release date
+date-released: 2026-12-14
 authors:
   - family-names: Aiblu
     given-names: Aymen
     affiliation: "School of Architecture and Urbanism, Carleton University"
-    # orcid: "https://orcid.org/0000-0000-0000-0000"
+    orcid: "https://orcid.org/0009-0007-5737-7430"
 license: MIT
 repository-code: "https://github.com/aymenaiblu/G-Model"
-# doi: 10.5281/zenodo.XXXXXXX   # add after the first Zenodo release
+doi: 10.5281/zenodo.25172603
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25172603
+    description: "All versions (resolves to the latest release)"
+  - type: doi
+    value: 10.5281/zenodo.25172604
+    description: "Version 1.4.3"
 keywords:
   - photogrammetry
   - structure from motion

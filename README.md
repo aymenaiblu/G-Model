@@ -1,9 +1,12 @@
 <p align="center">
   <img src="Resources/AppIcon.png" width="180" alt="G-Model logo">
 </p>
+
 # G-Model
 
-**Photogrammetric reconstruction, engine comparison and plan/section drafting for heritage documentation.** Developed by **Aymen Aiblu**.
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25172603.svg)](https://doi.org/10.5281/zenodo.25172603)
+
+**Photogrammetric reconstruction, engine comparison and plan/section drafting for heritage documentation.** Developed by **Aymen Aiblu** ([ORCID 0009-0007-5737-7430](https://orcid.org/0009-0007-5737-7430)).
 
 G-Model is a native macOS app (SwiftUI, Apple Silicon) that turns a [G-Frames](https://github.com/aymenaiblu/G-Frames) image set, or any folder of photos, into a 3D model. It produces a coloured point cloud, a textured mesh, plans and sections, and a methodological report (PDF and HTML, with figures). In the Model tab you can level, rotate, cut, measure and georeference the result, then export it for the web (GLB), Blender, ArchiCAD and AutoCAD. It drives two proven photogrammetry engines and can run both on the same images for comparison:
 
@@ -249,9 +252,9 @@ G-Model's first complete field application recorded St. Theresa Roman Catholic C
 
 If you use G-Model in research, please cite it. GitHub's **Cite this repository** button (from `CITATION.cff`) gives APA and BibTeX.
 
-> Aiblu, A. (2026). *G-Model: photogrammetric reconstruction, engine comparison and plan/section drafting for heritage documentation* (Version 1.4.3) [Computer software]. https://github.com/aymenaiblu/G-Model
+> Aiblu, A. (2026). *G-Model: photogrammetric reconstruction, engine comparison and plan/section drafting for heritage documentation* (Version 1.4.3) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25172604
 
-Zenodo DOI: added here after the first archived release (each GitHub release is archived on Zenodo with its own DOI).
+To cite G-Model without a specific version, use the DOI for all versions, which always resolves to the latest release: https://doi.org/10.5281/zenodo.25172603. Every release is archived on Zenodo with its own DOI, and in [Software Heritage](https://www.softwareheritage.org) (`swh:1:dir:f47c9eb06036f6e7cc8c252e14c8c225e86d9635` for 1.4.3).
 
 If you also use G-Frames to prepare the images, cite it as well: https://doi.org/10.5281/zenodo.23674119
 
