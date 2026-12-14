@@ -1,0 +1,18 @@
+{
+  "title": "G-Model: photogrammetric reconstruction, engine comparison and plan/section drafting for heritage documentation",
+  "upload_type": "software",
+  "access_right": "open",
+  "version": "1.4.3",
+  "creators": [
+    { "name": "Aiblu, Aymen", "affiliation": "Carleton University" }
+  ],
+  "license": "mit",
+  "language": "eng",
+  "keywords": ["photogrammetry", "structure from motion", "multi-view stereo", "heritage documentation",
+               "digital twin", "360-degree imagery", "measured drawings", "COLMAP", "OpenMVS",
+               "Object Capture", "macOS", "Ghadames"],
+  "description": "<p>G-Model is a native macOS application that turns photographs, video frames and 360-degree photos into documented 3D models, measured plans and sections, and methodological reports (PDF, Word, HTML, JSON). It drives COLMAP + OpenMVS and Apple Object Capture on the same images and records every step. Developed by Aymen Aiblu for the remote digitisation of the Old Town of Ghadames (Libya), a UNESCO World Heritage Site.</p>",
+  "related_identifiers": [
+    { "identifier": "https://doi.org/10.5281/zenodo.23674119", "relation": "references", "resource_type": "software" }
+  ]
+}
