@@ -4,7 +4,7 @@
   "access_right": "open",
   "version": "1.4.3",
   "creators": [
-    { "name": "Aiblu, Aymen", "affiliation": "Carleton University" }
+        { "name": "Aiblu, Aymen", "affiliation": "Carleton University", "orcid": "0009-0007-5737-7430" }
   ],
   "license": "mit",
   "language": "eng",
